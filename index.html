@@ -25,6 +25,7 @@
             justify-content: center;
             position: relative;
             background-color: #000000;
+            cursor: pointer;
         }
         .slide {
             position: absolute;
@@ -66,7 +67,7 @@
             opacity: 0.3;
             transition: opacity 0.2s ease;
         }
-        .controls:hover { opacity: 1; }
+        .slide-container:hover .controls { opacity: 1; }
         button {
             background: transparent;
             border: none;
@@ -90,24 +91,23 @@
 <body>
 
     <div class="slide-container" id="container">
-        <!-- Live images loaded from private organization repository -->
-        <div class="slide active"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_01.jpg" onerror="this.src='slides/slide_01.jpg'" alt="Slide 1"></div>
-        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_02.jpg" onerror="this.src='slides/slide_02.jpg'" alt="Slide 2"></div>
-        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_03.jpg" onerror="this.src='slides/slide_03.jpg'" alt="Slide 3"></div>
-        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_04.jpg" onerror="this.src='slides/slide_04.jpg'" alt="Slide 4"></div>
-        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_05.jpg" onerror="this.src='slides/slide_05.jpg'" alt="Slide 5"></div>
-        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_06.jpg" onerror="this.src='slides/slide_06.jpg'" alt="Slide 6"></div>
-        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_07.jpg" onerror="this.src='slides/slide_07.jpg'" alt="Slide 7"></div>
-        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_08.jpg" onerror="this.src='slides/slide_08.jpg'" alt="Slide 8"></div>
-        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_09.jpg" onerror="this.src='slides/slide_09.jpg'" alt="Slide 9"></div>
-        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_10.jpg" onerror="this.src='slides/slide_10.jpg'" alt="Slide 10"></div>
-        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_11.jpg" onerror="this.src='slides/slide_11.jpg'" alt="Slide 11"></div>
-        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_12.jpg" onerror="this.src='slides/slide_12.jpg'" alt="Slide 12"></div>
+        <div class="slide active"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_01.jpg" alt="Slide 1"></div>
+        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_02.jpg" alt="Slide 2"></div>
+        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_03.jpg" alt="Slide 3"></div>
+        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_04.jpg" alt="Slide 4"></div>
+        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_05.jpg" alt="Slide 5"></div>
+        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_06.jpg" alt="Slide 6"></div>
+        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_07.jpg" alt="Slide 7"></div>
+        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_08.jpg" alt="Slide 8"></div>
+        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_09.jpg" alt="Slide 9"></div>
+        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_10.jpg" alt="Slide 10"></div>
+        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_11.jpg" alt="Slide 11"></div>
+        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_12.jpg" alt="Slide 12"></div>
 
         <div class="controls">
-            <button onclick="prevSlide()">←</button>
+            <button onclick="prevSlide(event)">←</button>
             <div class="counter" id="counter">1 / 12</div>
-            <button onclick="nextSlide()">→</button>
+            <button onclick="nextSlide(event)">→</button>
         </div>
     </div>
 
@@ -121,11 +121,13 @@
             counter.textContent = `${current + 1} / ${slides.length}`;
         }
 
-        function nextSlide() {
+        function nextSlide(e) {
+            if (e) e.stopPropagation();
             if (current < slides.length - 1) { current++; update(); }
         }
 
-        function prevSlide() {
+        function prevSlide(e) {
+            if (e) e.stopPropagation();
             if (current > 0) { current--; update(); }
         }
 
@@ -135,12 +137,10 @@
         });
 
         document.getElementById('container').addEventListener('click', (e) => {
-            if (e.target.tagName !== 'BUTTON') {
-                if (e.clientX > window.innerWidth / 2) {
-                    nextSlide();
-                } else {
-                    prevSlide();
-                }
+            if (e.clientX > window.innerWidth / 2) {
+                nextSlide();
+            } else {
+                prevSlide();
             }
         });
     </script>
