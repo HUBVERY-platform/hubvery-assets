@@ -1,148 +1,160 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HUBVERY Presentation</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            background-color: #000000;
-            color: #ffffff;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            overflow: hidden;
-            height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            user-select: none;
-        }
-        .slide-container {
-            width: 100vw;
-            height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            background-color: #000000;
-            cursor: pointer;
-        }
-        .slide {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s ease-in-out;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .slide.active {
-            opacity: 1;
-            pointer-events: auto;
-        }
-        img {
-            max-width: 100%;
-            max-height: 100%;
-            object-fit: contain;
-            box-shadow: 0 0 40px rgba(0,0,0,0.8);
-        }
-        .controls {
-            position: absolute;
-            bottom: 24px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            background: rgba(13, 13, 13, 0.85);
-            padding: 8px 16px;
-            border-radius: 30px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            z-index: 10;
-            opacity: 0.3;
-            transition: opacity 0.2s ease;
-        }
-        .slide-container:hover .controls { opacity: 1; }
-        button {
-            background: transparent;
-            border: none;
-            color: #ffffff;
-            font-size: 18px;
-            cursor: pointer;
-            padding: 4px 12px;
-            border-radius: 4px;
-            transition: color 0.2s;
-        }
-        button:hover { color: #FF4C3B; }
-        .counter {
-            font-size: 13px;
-            font-weight: 600;
-            letter-spacing: 1px;
-            min-width: 50px;
-            text-align: center;
-        }
-    </style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HUBVERY VTOL UAV — 360° Viewer</title>
+  <style>
+    :root {
+      --bg: #07080a;
+      --panel: rgba(14, 17, 22, 0.85);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #eef2f6;
+      --muted: #9aa4b2;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    .cad-viewer {
+      position: relative;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      aspect-ratio: 16 / 9;
+      background: radial-gradient(circle at 50% 55%, #151921 0%, #07080a 72%);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+    .cad-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+    }
+    .sprite-stage { width: 100%; height: 100%; cursor: grab; }
+    .sprite-stage:active { cursor: grabbing; }
+    .sprite {
+      width: 100%;
+      height: 100%;
+      background-repeat: no-repeat;
+      background-size: 400% 200%;
+      background-position: 0% 0%;
+    }
+    .hud-top, .hud-bottom {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .hud-top { top: 12px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
+    .badge {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      backdrop-filter: blur(8px);
+    }
+    .badge strong { color: var(--accent); font-variant-numeric: tabular-nums; }
+    .hud-bottom {
+      bottom: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      backdrop-filter: blur(8px);
+    }
+    .controls { display: flex; align-items: center; gap: 10px; width: 100%; }
+    button {
+      background: rgba(255,255,255,0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    input[type="range"] { flex: 1; accent-color: var(--accent); }
+  </style>
 </head>
 <body>
-
-    <div class="slide-container" id="container">
-        <div class="slide active"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_01.jpg" alt="Slide 1"></div>
-        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_02.jpg" alt="Slide 2"></div>
-        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_03.jpg" alt="Slide 3"></div>
-        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_04.jpg" alt="Slide 4"></div>
-        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_05.jpg" alt="Slide 5"></div>
-        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_06.jpg" alt="Slide 6"></div>
-        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_07.jpg" alt="Slide 7"></div>
-        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_08.jpg" alt="Slide 8"></div>
-        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_09.jpg" alt="Slide 9"></div>
-        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_10.jpg" alt="Slide 10"></div>
-        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_11.jpg" alt="Slide 11"></div>
-        <div class="slide"><img src="https://raw.githubusercontent.com/HUBVERY-platform/hubvery-assets/main/slides/slide_12.jpg" alt="Slide 12"></div>
-
-        <div class="controls">
-            <button onclick="prevSlide(event)">←</button>
-            <div class="counter" id="counter">1 / 12</div>
-            <button onclick="nextSlide(event)">→</button>
-        </div>
+  <div
+    class="cad-viewer"
+    data-sprite="https://cdn.jsdelivr.net/gh/HUBVERY-platform/hubvery-assets@main/3d-drone-turntable.jpg"
+  >
+    <div class="cad-grid"></div>
+    <div class="sprite-stage" id="stage" aria-label="Drag left or right to rotate 360 degrees">
+      <div class="sprite" id="sprite"></div>
     </div>
+    <div class="hud-top">
+      <div class="badge">HUBVERY VTOL UAV · CAD TURNTABLE</div>
+      <div class="badge">AZIMUTH: <strong id="angleReadout">0°</strong></div>
+    </div>
+    <div class="hud-bottom">
+      <div class="controls">
+        <button type="button" id="toggleSpin">Auto-Rotate</button>
+        <input type="range" id="angleSlider" min="0" max="7" step="1" value="0" aria-label="Rotation step" />
+        <span class="badge" id="stepReadout">1 / 8</span>
+      </div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
+      const COLS = 4;
+      const viewer = document.querySelector(".cad-viewer");
+      const stage = document.getElementById("stage");
+      const sprite = document.getElementById("sprite");
+      const slider = document.getElementById("angleSlider");
+      const angleReadout = document.getElementById("angleReadout");
+      const stepReadout = document.getElementById("stepReadout");
+      const toggleSpin = document.getElementById("toggleSpin");
 
-    <script>
-        let current = 0;
-        const slides = document.querySelectorAll('.slide');
-        const counter = document.getElementById('counter');
+      sprite.style.backgroundImage = `url("${viewer.dataset.sprite}")`;
 
-        function update() {
-            slides.forEach((s, i) => s.classList.toggle('active', i === current));
-            counter.textContent = `${current + 1} / ${slides.length}`;
+      let index = 0, dragging = false, startX = 0, spinTimer = null;
+
+      function render(i) {
+        index = ((i % ANGLES.length) + ANGLES.length) % ANGLES.length;
+        const col = index % COLS;
+        const row = Math.floor(index / COLS);
+        sprite.style.backgroundPosition = `${(col / (COLS - 1)) * 100}% ${row * 100}%`;
+        slider.value = String(index);
+        angleReadout.textContent = `${ANGLES[index]}°`;
+        stepReadout.textContent = `${index + 1} / ${ANGLES.length}`;
+      }
+
+      stage.addEventListener("pointerdown", (e) => { dragging = true; startX = e.clientX; stage.setPointerCapture(e.pointerId); });
+      stage.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const delta = e.clientX - startX;
+        if (Math.abs(delta) >= 36) {
+          render(index - Math.trunc(delta / 36));
+          startX = e.clientX;
         }
-
-        function nextSlide(e) {
-            if (e) e.stopPropagation();
-            if (current < slides.length - 1) { current++; update(); }
-        }
-
-        function prevSlide(e) {
-            if (e) e.stopPropagation();
-            if (current > 0) { current--; update(); }
-        }
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
-            if (e.key === 'ArrowLeft') prevSlide();
-        });
-
-        document.getElementById('container').addEventListener('click', (e) => {
-            if (e.clientX > window.innerWidth / 2) {
-                nextSlide();
-            } else {
-                prevSlide();
-            }
-        });
-    </script>
+      });
+      stage.addEventListener("pointerup", () => { dragging = false; });
+      stage.addEventListener("pointercancel", () => { dragging = false; });
+      slider.addEventListener("input", (e) => render(Number(e.target.value)));
+      toggleSpin.addEventListener("click", () => {
+        if (spinTimer) { clearInterval(spinTimer); spinTimer = null; toggleSpin.textContent = "Auto-Rotate"; }
+        else { toggleSpin.textContent = "Stop"; spinTimer = setInterval(() => render(index + 1), 650); }
+      });
+      render(0);
+    })();
+  </script>
 </body>
 </html>
